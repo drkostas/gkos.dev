@@ -1,4 +1,10 @@
 ---
+// Built once as a ready-made file. Vercel then answers every address that matches no page
+// with it directly, so a scanner asking for /wp-login.php or /.env runs no code at all
+// (rendered on request, each of those ran the whole server function). The year in its
+// footer is the build's year, which a deploy brings up to date.
+export const prerender = true;
+
 import Layout from "@/layouts/Layout.astro";
 import GridWrapper from "@/components/GridWrapper.astro";
 ---
