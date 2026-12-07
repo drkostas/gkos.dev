@@ -211,6 +211,18 @@ export const projects: Project[] = [
 
   // ---- Tools (PyPI) ----
   {
+    slug: "parcelgr",
+    name: "parcelgr",
+    image: "/projects/cards/parcelgr.png",
+    description:
+      "Tells you where a parcel is with a Greek courier (Speedex, Taxydema or ACS) from the tracking number alone. A confirmation email often gives the number without the courier's name, and each courier has its own page and its own wording, so parcelgr reads the number's shape, asks the right courier and returns the parcel's history in that courier's words. It needs no browser, API key or account, and it ships a skill so an AI agent such as Claude Code can track a parcel too.",
+    tags: ["PyPi", "Python", "Speedex", "Taxydema", "ACS"],
+    category: "Tools",
+    source_code: "https://github.com/drkostas/parcelgr",
+    pypi: "https://pypi.org/project/parcelgr/",
+    addedAt: new Date("2026-12-01T10:21:00"),
+  },
+  {
     slug: "bambu-local",
     name: "bambu.local",
     image: "/projects/cards/bambu-local.png",

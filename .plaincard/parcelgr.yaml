@@ -1,0 +1,11 @@
+kind: card
+name: parcelgr
+line: "Track a parcel with a Greek courier from the tracking number alone."
+accent: rose
+footer: github.com/drkostas/parcelgr
+diagram:
+  - box: {text: "tracking no."}
+  - arrow: shape
+  - panes: {rows: 1, cols: 3, highlight: [0, 1], label: three couriers}
+  - arrow: history
+  - doc: {label: events}
