@@ -6,14 +6,14 @@ interface Props {
   title?: string;
   subtitle?: string;
 }
-const { tldr = true, title = "I'm Kostas. Here's my story.", subtitle = "Software engineer, then data engineer, then a PhD in ML." } = Astro.props;
+const { tldr = true, title = "I'm Kostas. Here's my story.", subtitle = "Software engineer, then data engineer, then a PhD in ML, and now an ML engineer at Amazon." } = Astro.props;
 ---
 <GridWrapper class="space-y-12">
   <div class="relative">
     <h1 class="mx-auto max-w-2xl text-balance text-center text-4xl font-medium leading-tight tracking-tighter text-text-primary md:text-5xl md:leading-[56px]">
       {title}
     </h1>
-    <p class="mx-auto mt-6 max-w-2xl text-center leading-8 text-text-secondary">{subtitle}</p>
+    <p class="mx-auto mt-6 max-w-2xl text-balance text-center leading-8 text-text-secondary">{subtitle}</p>
     {tldr && (
       <div class="mx-auto mt-10 max-w-md lg:absolute lg:right-[-1.5rem] lg:top-0 lg:mt-0 lg:max-w-xs">
         <div class="group relative overflow-hidden rss-card-light rounded-2xl border border-border-primary p-3 transition-colors hover:border-indigo-300/60">
