@@ -448,7 +448,7 @@ export const INTERIORS: Record<string, InteriorDef> = {
         speakerName: "GYM GUIDE",
         dialog: [
           "Hey! This GYM tests ML Engineering skills!",
-          "KOSTAS is an Applied Scientist L5 at Amazon.",
+          "KOSTAS is an ML Engineer at Amazon.",
           "You'll need to master DevOps, Cloud, and Full-Stack to win!",
         ],
       },
