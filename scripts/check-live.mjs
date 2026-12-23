@@ -188,6 +188,15 @@ await checkRedirect("/blog/the-router-that-finished-my-phd", "/blog/per-patch-lo
 await checkMissing("/a-page-that-does-not-exist");
 await checkPreviewAddress("/about");
 await checkPreviewAddress("/blog/hello-world");
+// An address that ends in a slash is sent to the page.
+for (const path of ["/stats", "/changelog", "/blog", "/about"]) {
+  checked += 1;
+  const { response } = await get(`${path}/`);
+  const target = response.headers.get("location");
+  const sent = [301, 308].includes(response.status) && new URL(target, base).pathname === path;
+  if (!sent) failures.push(`${path}/: wanted a redirect to ${path}, got ${response.status} ${target ?? ""}`);
+}
+
 // The hide link of the notification emails answers, and refuses a token that is not signed.
 // Every other admin address stays closed.
 await checkStatus("/api/admin/hide?kind=comment&id=00000000-0000-4000-8000-000000000000&t=0000000000000000", 403);

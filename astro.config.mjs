@@ -39,6 +39,9 @@ const autolinkOptions = {
 export default defineConfig({
   site,
   output: "server",
+  // An address that ends in a slash is sent to the one without it. Without this, the pages
+  // that are left out of the cache below answered 404 when the address ended in a slash.
+  trailingSlash: "never",
   // Astro 6's whitespace handling. Astro 7's default ('jsx') drops the space between a word
   // and an inline element, as in "write to me at <a>...".
   compressHTML: true,

@@ -108,7 +108,7 @@ export type Book = {
 const DEFAULT_BOOKS: Book[] = [
   { title: "Pattern Recognition and Machine Learning", author: "Christopher M. Bishop", cover: "/inspirations/book-prml.jpg", url: "https://link.springer.com/book/9780387310732" },
   { title: "Deep Learning", author: "Goodfellow, Bengio, Courville", cover: "/inspirations/book-deep-learning.jpg", url: "https://www.deeplearningbook.org" },
-  { title: "Fundamentals of Computer Vision", author: "Wesley E. Snyder & Hairong Qi", cover: "/inspirations/book-snyder.jpg", url: "https://www.cambridge.org/highereducation/books/fundamentals-of-computer-vision/F95B5B57C8FA12CAEFD06EBEDE05C8FB" },
+  { title: "Fundamentals of Computer Vision", author: "Wesley E. Snyder & Hairong Qi", cover: "/inspirations/book-snyder.jpg", url: "https://www.cambridge.org/core/books/fundamentals-of-computer-vision/984E5D7DCCC2FC91FA244A0E938B6512" },
   { title: "On Intelligence", author: "Jeff Hawkins", cover: "/inspirations/book-on-intelligence.jpg", url: "https://us.macmillan.com/books/9780805078534/onintelligence" },
   { title: "A Thousand Brains", author: "Jeff Hawkins", cover: "/inspirations/a-thousand-brains.jpg", url: "https://www.basicbooks.com/titles/jeff-hawkins/a-thousand-brains/9781541675810/" },
   { title: "How to Create a Mind", author: "Ray Kurzweil", cover: "/inspirations/book-how-to-create-mind.jpg", url: "https://www.penguinrandomhouse.com/books/308759/how-to-create-a-mind-by-ray-kurzweil/" },
