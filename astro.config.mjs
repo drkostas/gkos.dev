@@ -8,6 +8,17 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
+import { readdirSync, readFileSync } from "node:fs";
+
+const site = "https://gkos.dev";
+
+// The blog posts are rendered on demand, so the sitemap integration does not see them.
+// A post's address is its file name, and a draft is left out.
+const blogFolder = new URL("./src/content/blog/", import.meta.url);
+const blogPostPages = readdirSync(blogFolder)
+  .filter((name) => name.endsWith(".mdx"))
+  .filter((name) => !/^draft:\s*true\s*$/m.test(readFileSync(new URL(name, blogFolder), "utf8")))
+  .map((name) => `${site}/blog/${name.replace(/\.mdx$/, "")}`);
 
 // Heading autolink config: add a `.heading-anchor` child to each heading
 // so it picks up our CSS for hover-reveal + # icon.
@@ -26,7 +37,7 @@ const autolinkOptions = {
 };
 
 export default defineConfig({
-  site: "https://gkos.dev",
+  site,
   output: "server",
   // Astro 6's whitespace handling. Astro 7's default ('jsx') drops the space between a word
   // and an inline element, as in "write to me at <a>...".
@@ -81,7 +92,19 @@ export default defineConfig({
   },
   integrations: [
     mdx(),
-    sitemap(),
+    sitemap({
+      // The admin pages and the map editor only exist in `astro dev`. On the live site
+      // they answer 404, so they do not belong in the sitemap.
+      filter: (page) => !/^\/(admin|explore-editor)(\/|$)/.test(new URL(page).pathname),
+      customPages: blogPostPages,
+      // Every page answers without a trailing slash, and the stats and changelog pages
+      // answer only without one, so that is the form the sitemap lists.
+      serialize(item) {
+        const url = new URL(item.url);
+        if (url.pathname !== "/") url.pathname = url.pathname.replace(/\/$/, "");
+        return { ...item, url: url.href };
+      },
+    }),
     react(),
   ],
 });

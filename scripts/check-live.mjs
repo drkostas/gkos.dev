@@ -51,7 +51,7 @@ const onDemand = [
   ["/api/stats/views", json("pageViews")],
   ["/blog", html("Blog | Kostas Georgiou")],
   ["/stats", html("Stats | Kostas Georgiou")],
-  ["/changelog", html("Changelog | Kostas Georgiou")],
+  ["/changelog", html("Site updates | Kostas Georgiou")],
   ["/rss.xml", feed],
   ["/api/stats/github", json("stars")],
   ["/api/wall/messages", json("messages")],
@@ -114,6 +114,45 @@ async function checkMissing(path) {
   }
 }
 
+// A link preview reads the page's address from its og:url tag. Each page must name itself
+// there, or every shared link points at the home page.
+async function checkPreviewAddress(path) {
+  checked += 1;
+  const { body } = await get(path);
+  const address = body.match(/property="og:url" content="([^"]*)"/)?.[1] ?? "no og:url tag";
+  if (!address.endsWith(path)) {
+    failures.push(`${path}: wanted an og:url that ends with ${path}, got "${address}"`);
+  }
+}
+
+const listed = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]));
+
+// Every address the sitemap lists must answer. The sitemap names the site's public
+// address, so each one is requested on the copy being checked.
+async function checkSitemap() {
+  checked += 1;
+  const index = await get("/sitemap-index.xml");
+  const maps = listed(index.body);
+  if (index.response.status !== 200 || maps.length === 0) {
+    failures.push(
+      `/sitemap-index.xml: wanted a list of sitemaps, got status ${index.response.status} with ${maps.length} entries`,
+    );
+    return;
+  }
+  for (const map of maps) {
+    checked += 1;
+    const pages = listed((await get(map.pathname)).body);
+    if (pages.length === 0) failures.push(`${map.pathname}: wanted a list of pages, got none`);
+    for (const page of pages) {
+      checked += 1;
+      const { response } = await get(page.pathname + page.search);
+      if (response.status !== 200) {
+        failures.push(`${page.pathname}: listed in the sitemap, and answered status ${response.status}`);
+      }
+    }
+  }
+}
+
 // Forwards, then backwards, so whichever answer the cache keeps first, every other route
 // is asked for after it.
 for (const [path, want] of onDemand) await check(path, want);
@@ -121,6 +160,9 @@ for (const [path, want] of [...onDemand].reverse()) await check(path, want);
 for (const [path, want] of cached) await check(path, want);
 await checkRedirect("/blog/the-router-that-finished-my-phd", "/blog/per-patch-loss-coupling");
 await checkMissing("/a-page-that-does-not-exist");
+await checkPreviewAddress("/about");
+await checkPreviewAddress("/blog/hello-world");
+await checkSitemap();
 
 if (failures.length > 0) {
   console.error(`${base}: ${failures.length} of ${checked} checks failed`);
