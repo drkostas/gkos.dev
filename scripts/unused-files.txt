@@ -1,0 +1,21 @@
+# Public files that no page uses, kept on purpose. One path a line.
+# The check refuses a line here once a page uses the file or the file is gone.
+
+# shown in README.md on GitHub
+public/readme-hero.png
+
+# the drawings that the .png project cards are made from
+public/projects/cards/billspc.svg
+public/projects/cards/realvisits.svg
+public/projects/cards/weekpage.svg
+
+# our own pictures, taken off a page and kept for later use
+public/blog/per-patch-loss-coupling/coupled-vs-detach-scatter.png
+public/inspirations/blog-offconvex.jpg
+public/kostas_portrait.jpg
+public/kostas_speaking_portrait.jpg
+public/projects/explore-hero.png
+public/projects/fleetsmart-hero.png
+public/projects/gkos-dev-hero.png
+public/projects/hevy2garmin-hero.png
+public/projects/xpensai-fav.ico

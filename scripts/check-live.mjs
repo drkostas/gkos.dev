@@ -114,6 +114,12 @@ async function checkMissing(path) {
   }
 }
 
+async function checkStatus(path, status) {
+  checked += 1;
+  const { response } = await get(path);
+  if (response.status !== status) failures.push(`${path}: wanted status ${status}, got ${response.status}`);
+}
+
 // A link preview reads the page's address from its og:url tag. Each page must name itself
 // there, or every shared link points at the home page.
 async function checkPreviewAddress(path) {
@@ -182,6 +188,12 @@ await checkRedirect("/blog/the-router-that-finished-my-phd", "/blog/per-patch-lo
 await checkMissing("/a-page-that-does-not-exist");
 await checkPreviewAddress("/about");
 await checkPreviewAddress("/blog/hello-world");
+// The hide link of the notification emails answers, and refuses a token that is not signed.
+// Every other admin address stays closed.
+await checkStatus("/api/admin/hide?kind=comment&id=00000000-0000-4000-8000-000000000000&t=0000000000000000", 403);
+for (const path of ["/admin", "/api/admin/list-images", "/api/admin/save-post", "/api/admin/hide/x"]) {
+  await checkStatus(path, 404);
+}
 await checkStructuredData("/", "Person");
 await checkStructuredData("/about", "Person");
 await checkStructuredData("/blog/hello-world", "BlogPosting");
