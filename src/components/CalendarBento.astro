@@ -28,12 +28,12 @@ const highlightedDays = new Set<number>([1, 4]);
             <div class="flex items-center space-x-2">
               <p class="text-sm text-gray-500"><span class="font-medium">{currentMonth}, {currentYear}</span></p>
               <span class="h-1 w-1 rounded-full bg-text-tertiary">&nbsp;</span>
-              <p class="text-xs text-text-tertiary">30 min call</p>
+              <p class="text-xs text-text-tertiary dark:text-text-secondary">30 min call</p>
             </div>
             <div class="mt-4 grid grid-cols-7 grid-rows-5 gap-2 px-4">
               {dayNames.map((day) => (
                 <div class="col-span-1 row-span-1 flex h-8 w-8 items-center justify-center">
-                  <span class="font-medium text-xs">{day}</span>
+                  <span class="font-medium text-xs dark:text-text-secondary">{day}</span>
                 </div>
               ))}
               {Array.from({ length: firstDayOfWeek }).map((_, i) => (

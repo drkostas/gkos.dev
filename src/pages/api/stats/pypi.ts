@@ -11,12 +11,14 @@ export const GET: APIRoute = async () => {
       .filter((url): url is string => Boolean(url));
 
     const stats = await getTotalPyPiDownloads(pypiUrls);
+    // PyPI counts once a day. A total that misses a package is kept only for a minute.
+    const fresh = stats.complete ? 21600 : 60;
 
     return new Response(JSON.stringify(stats), {
       status: 200,
       headers: {
         "Content-Type": "application/json",
-        "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=86400",
+        "Cache-Control": `public, max-age=300, s-maxage=${fresh}, stale-while-revalidate=${stats.complete ? 86400 : 0}`,
       },
     });
   } catch (error) {

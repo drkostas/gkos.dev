@@ -54,6 +54,7 @@ const onDemand = [
   ["/changelog", html("Site updates | Kostas Georgiou")],
   ["/rss.xml", feed],
   ["/api/stats/github", json("stars")],
+  ["/api/stats/pypi", json("packageCount")],
   ["/api/wall/messages", json("messages")],
   ["/api/reactions?post=hello-world", json("counts")],
   ["/blog?category=research", html("Blog | Kostas Georgiou")],
@@ -188,6 +189,40 @@ await checkRedirect("/blog/the-router-that-finished-my-phd", "/blog/per-patch-lo
 await checkMissing("/a-page-that-does-not-exist");
 await checkPreviewAddress("/about");
 await checkPreviewAddress("/blog/hello-world");
+// Every picture that a page names is there. A missing file under /blog is redirected to the
+// blog index, so a redirect or a page in place of a picture counts as missing.
+const sitemap = (await get("/sitemap-0.xml")).body;
+const pictures = new Map();
+await Promise.all(
+  [...sitemap.matchAll(/<loc>([^<]+)/g)].map(async ([, address]) => {
+    const { pathname } = new URL(address);
+    const body = (await get(pathname)).body.replaceAll("&quot;", '"').replaceAll("&amp;", "&");
+    // A link inside a link is invalid, and the browser takes the two apart, which breaks the
+    // scripts of the page.
+    checked += 1;
+    const nested = body.match(/<a\s(?:(?!<\/a>)[^])*?<a\s[^>]*href="([^"]*)/);
+    if (nested) failures.push(`${pathname}: the link to ${nested[1]} is inside another link`);
+    for (const [, path] of body.matchAll(/["'(](\/[^/"'()<>\\\s][^"'()<>\\]*\.(?:png|jpe?g|webp|svg|ico|gif))["')?]/gi)) {
+      if (!pictures.has(path)) pictures.set(path, pathname);
+    }
+  }),
+);
+checked += 1;
+if (pictures.size < 20) failures.push(`pictures: found only ${pictures.size} on the site's pages`);
+const waiting = [...pictures];
+await Promise.all(
+  Array.from({ length: 10 }, async () => {
+    for (let next = waiting.pop(); next; next = waiting.pop()) {
+      const [path, page] = next;
+      checked += 1;
+      const response = await fetch(base + encodeURI(decodeURI(path)), { method: "HEAD", headers, redirect: "manual" });
+      const type = response.headers.get("content-type") ?? "no type";
+      if (response.status !== 200 || !type.startsWith("image/")) {
+        failures.push(`${path} on ${page}: wanted a picture, got ${response.status} ${type}`);
+      }
+    }
+  }),
+);
 // An address that ends in a slash is sent to the page.
 for (const path of ["/stats", "/changelog", "/blog", "/about"]) {
   checked += 1;

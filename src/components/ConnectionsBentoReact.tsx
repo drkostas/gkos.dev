@@ -44,23 +44,13 @@ type Variant = {
   mobileSatellites: MobileSatellite[];
 };
 
-// Two icon sources: simple-icons (primary) and iconify (fallback for icons
-// that render incorrectly or aren't in simple-icons).
-const icon = (slug: string) => `https://cdn.simpleicons.org/${slug}`;
-const iconify = (slug: string) => `https://api.iconify.design/${slug}.svg`;
-
 // Reusable icon references — defined once so desktop + mobile variants stay in sync.
 const LOGOS = {
-  pytorch: icon("pytorch"),
-  huggingface: iconify("logos:hugging-face-icon"),
-  python: icon("python"),
-  typescript: icon("typescript"),
-  nextjs: icon("nextdotjs"),
-  arxiv: iconify("simple-icons:arxiv"),
-  googleScholar: iconify("simple-icons:googlescholar"),
-  openai: iconify("simple-icons:openai"),
-  youtube: icon("youtube"),
-  spotify: icon("spotify"),
+  pytorch: "/workbench/pytorch.svg",
+  huggingface: "/workbench/huggingface.svg",
+  python: "/workbench/python.svg",
+  typescript: "/workbench/typescript.svg",
+  nextjs: "/workbench/nextdotjs.svg",
 };
 
 const VARIANTS: Record<"workbench" | "inspirations" | "projects", Variant> = {
@@ -98,7 +88,7 @@ const VARIANTS: Record<"workbench" | "inspirations" | "projects", Variant> = {
       { src: "/inspirations/hairong-qi.jpg", top: "53%", left: "67%", delay: 0.3, paddingClass: "p-0", fit: "cover", alt: "Hairong Qi" },
       // Top-center-left (large): Andrew Ng — foundational ML teacher.
       // top: "12%" instead of "4%" so the w-14 circle doesn't clip the card edge.
-      { src: "/inspirations/andrew-ng.jpg", top: "12%", left: "32%", delay: 0.2, sizeClass: "w-14 h-14", paddingClass: "p-0", fit: "cover", alt: "Andrew Ng" },
+      { src: "/inspirations/andrew-ng-480.jpg", top: "12%", left: "32%", delay: 0.2, sizeClass: "w-14 h-14", paddingClass: "p-0", fit: "cover", alt: "Andrew Ng" },
       // Top-right (small): Yann LeCun — extremely recognizable face at small sizes
       { src: "/inspirations/yann-lecun.jpg", top: "15%", left: "78%", delay: 0.4, sizeClass: "w-10 h-10", paddingClass: "p-0", fit: "cover", alt: "Yann LeCun" },
       // Top-far-left (x-small): 3Blue1Brown — Pi-character avatar reads at any size
@@ -121,7 +111,7 @@ const VARIANTS: Record<"workbench" | "inspirations" | "projects", Variant> = {
     mobileSatellites: [
       { src: "/inspirations/kaiming-he.jpg", positionClass: "left-4 top-6 md:left-24", sizeClass: "w-10 h-10", fit: "cover", alt: "Kaiming He" },
       { src: "/inspirations/hairong-qi.jpg", positionClass: "bottom-20 left-14 md:left-52", sizeClass: "w-14 h-14", fit: "cover", alt: "Hairong Qi" },
-      { src: "/inspirations/andrew-ng.jpg", positionClass: "right-16 top-4 md:right-52", sizeClass: "w-12 h-12", fit: "cover", alt: "Andrew Ng" },
+      { src: "/inspirations/andrew-ng-480.jpg", positionClass: "right-16 top-4 md:right-52", sizeClass: "w-12 h-12", fit: "cover", alt: "Andrew Ng" },
       { src: "/inspirations/yann-lecun.jpg", positionClass: "bottom-20 right-4 md:right-12", sizeClass: "w-11 h-11", fit: "cover", alt: "Yann LeCun" },
     ],
   },

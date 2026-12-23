@@ -19,3 +19,10 @@ public/projects/fleetsmart-hero.png
 public/projects/gkos-dev-hero.png
 public/projects/hevy2garmin-hero.png
 public/projects/xpensai-fav.ico
+
+# full-size originals of photos that the pages show in a smaller copy
+public/blog/how-i-got-here/amazon-backdrop.jpg
+public/blog/how-i-got-here/amazon-chalkboard.png
+public/blog/how-i-got-here/patras-graduation.jpg
+public/blog/how-i-got-here/utk-campus.jpg
+public/inspirations/andrew-ng.jpg
