@@ -13,12 +13,12 @@
  * then asks for every other route, in both directions, and checks that each one answers
  * with its own content.
  *
- * usage: node scripts/check-live.mjs [base address]      default https://www.gkos.dev
+ * usage: node scripts/check-live.mjs [base address]      default https://gkos.dev
  * exit:  0 when every check passes, 1 when one fails. Each failure says what it wanted
  *        and what it got.
  */
 
-const base = (process.argv[2] ?? "https://www.gkos.dev").replace(/\/$/, "");
+const base = (process.argv[2] ?? "https://gkos.dev").replace(/\/$/, "");
 
 // The visit counter only counts requests that accept text/html, and this is not a visit.
 const headers = { "user-agent": "check-live/1.0 (the site's own check)", accept: "*/*" };
@@ -125,6 +125,26 @@ async function checkPreviewAddress(path) {
   }
 }
 
+// The main address and the schema.org block, which search engines read.
+async function checkStructuredData(path, type) {
+  checked += 1;
+  const { body } = await get(path);
+  const canonical = body.match(/rel="canonical" href="([^"]*)"/)?.[1] ?? "none";
+  const block = body.match(/<script type="application\/ld\+json">([^<]*)<\/script>/)?.[1];
+  let found = "none";
+  try {
+    if (block) found = JSON.parse(block)["@type"];
+  } catch {
+    found = "a block that is not JSON";
+  }
+  const wanted = new URL(path, "https://gkos.dev").href.replace(/\/$/, "");
+  if (found !== type || canonical !== wanted) {
+    failures.push(
+      `${path}: wanted ${type} data and the canonical address ${wanted}, got ${found} and ${canonical}`,
+    );
+  }
+}
+
 const listed = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]));
 
 // Every address the sitemap lists must answer. The sitemap names the site's public
@@ -162,6 +182,12 @@ await checkRedirect("/blog/the-router-that-finished-my-phd", "/blog/per-patch-lo
 await checkMissing("/a-page-that-does-not-exist");
 await checkPreviewAddress("/about");
 await checkPreviewAddress("/blog/hello-world");
+await checkStructuredData("/", "Person");
+await checkStructuredData("/about", "Person");
+await checkStructuredData("/blog/hello-world", "BlogPosting");
+// Files of the template this site began from. They must stay deleted.
+await checkMissing("/braydon_headshot_1.jpeg");
+await checkMissing("/connections/Adam%20Wathan.jpeg");
 await checkSitemap();
 
 if (failures.length > 0) {
