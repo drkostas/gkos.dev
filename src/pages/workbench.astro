@@ -37,9 +37,9 @@ const itemsByCategory = WORKBENCH_CATEGORIES.map((category) => ({
 
           <GridWrapper>
             <div class="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
+              {/* The title is the link, and its ::after covers the card, so the card can hold the
+                  project links too. A link inside a link splits the card in the browser. */}
               {items.map((item) => (
-                <!-- The title is the link, and its ::after covers the card, so the card can hold the
-                     project links too. A link inside a link splits the card in the browser. -->
                 <div
                   class="group block h-full transform-gpu transition-transform duration-300 ease-out will-change-transform hover:-translate-y-1"
                 >
