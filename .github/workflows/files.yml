@@ -1,0 +1,23 @@
+name: Files
+
+# Refuses programs, archives, files whose content is not what their name says, and public files
+# that no page uses. See scripts/check-files.mjs.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node --test scripts/check-files.test.mjs
+      - run: node scripts/check-files.mjs
