@@ -189,45 +189,47 @@ export function PeopleAvatarGridReact({
   return (
     <CardShell accent={accent} heading={heading} subhead={subhead}>
       <div className="space-y-2.5">
-        {people.map((person, i) => {
-          const inner = (
-            <div className="group/row flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-border-primary/20">
-              <img
-                src={person.avatar}
-                alt={person.name}
-                className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-border-primary"
-                loading="lazy"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-text-primary">{person.name}</p>
-                <p className="truncate text-xs text-text-tertiary">{person.role}</p>
-                {person.relatedWork && (
+        {/* The name is the link, and its ::after covers the whole row, so the row can hold a
+            second link. A link inside a link is invalid HTML, which broke hydration here. */}
+        {people.map((person, i) => (
+          <div
+            key={i}
+            className="group/row relative flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-border-primary/20"
+          >
+            <img
+              src={person.avatar}
+              alt={person.url ? "" : person.name}
+              className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-border-primary"
+              loading="lazy"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-text-primary">
+                {person.url ? (
                   <a
-                    href={`/projects#project-${person.relatedWork.slug}`}
-                    onClick={(e) => e.stopPropagation()}
-                    className="truncate text-[11px] font-medium text-indigo-600 hover:underline"
+                    href={person.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="after:absolute after:inset-0 after:rounded-xl after:content-['']"
                   >
-                    → {person.relatedWork.label}
+                    {person.name}
                   </a>
+                ) : (
+                  person.name
                 )}
-              </div>
-              {person.url && <ExternalArrow />}
+              </p>
+              <p className="truncate text-xs text-text-tertiary">{person.role}</p>
+              {person.relatedWork && (
+                <a
+                  href={`/projects#project-${person.relatedWork.slug}`}
+                  className="relative z-10 truncate text-[11px] font-medium text-indigo-600 hover:underline"
+                >
+                  → {person.relatedWork.label}
+                </a>
+              )}
             </div>
-          );
-          return person.url ? (
-            <a
-              key={i}
-              href={person.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block"
-            >
-              {inner}
-            </a>
-          ) : (
-            <div key={i}>{inner}</div>
-          );
-        })}
+            {person.url && <ExternalArrow />}
+          </div>
+        ))}
       </div>
     </CardShell>
   );
