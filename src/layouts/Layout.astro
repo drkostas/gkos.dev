@@ -21,6 +21,12 @@ interface Props {
 
 const { title = siteMetadata.title, description = siteMetadata.description } = Astro.props;
 
+// This page's own address, for link previews. A shared link to a blog post then points at
+// the post, and not at the home page. Written without a trailing slash, as the pages are
+// linked everywhere else.
+const pagePath = Astro.url.pathname.replace(/\/$/, "");
+const pageUrl = `${siteMetadata.siteUrl}${pagePath}`;
+
 // PostHog Cloud (EU region) — pageviews, autocapture, top pages, referrers,
 // countries, devices, browsers, OS, custom events. Replaced Umami Cloud +
 // Cloudflare Web Analytics on 2026-06-17 (Umami's API access is Pro-only;
@@ -52,7 +58,7 @@ const isProd = import.meta.env.PROD;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={`${siteMetadata.siteUrl}${siteMetadata.socialBanner}`} />
-    <meta property="og:url" content={siteMetadata.siteUrl} />
+    <meta property="og:url" content={pageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />

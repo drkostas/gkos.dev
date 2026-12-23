@@ -43,7 +43,7 @@ function formatDate(date: Date) {
 }
 ---
 
-<Layout title={`${post.data.title} | Kostas Georgiou`}>
+<Layout title={`${post.data.title} | Kostas Georgiou`} description={post.data.summary}>
   <ReadingProgress client:load />
   <HighlightMatches client:load />
   {import.meta.env.DEV && <BlogImageEditor client:load />}
