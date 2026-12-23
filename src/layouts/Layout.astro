@@ -13,13 +13,23 @@ import { BackToTop } from "@/components/BackToTop";
 import Analytics from "@vercel/analytics/astro";
 import SpeedInsights from "@vercel/speed-insights/astro";
 import { siteMetadata } from "@/data/siteMetadata";
+import { toJsonLd } from "@/lib/structured-data";
 
 interface Props {
   title?: string;
   description?: string;
+  /** The page's main address, when it is not this page (a post first published elsewhere). */
+  canonicalUrl?: string;
+  /** schema.org data that describes the page to search engines. */
+  structuredData?: object;
 }
 
-const { title = siteMetadata.title, description = siteMetadata.description } = Astro.props;
+const {
+  title = siteMetadata.title,
+  description = siteMetadata.description,
+  canonicalUrl,
+  structuredData,
+} = Astro.props;
 
 // This page's own address, for link previews. A shared link to a blog post then points at
 // the post, and not at the home page. Written without a trailing slash, as the pages are
@@ -53,6 +63,8 @@ const isProd = import.meta.env.PROD;
     <!-- KaTeX stylesheet for math rendering in MDX -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" />
     <title>{title}</title>
+    <link rel="canonical" href={canonicalUrl ?? pageUrl} />
+    {structuredData && <script is:inline type="application/ld+json" set:html={toJsonLd(structuredData)} />}
     <!-- Open Graph / Social sharing -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />

@@ -13,13 +13,14 @@
  * Dynamic narrative curve at src/components/AboutNarrativeTrack.tsx.
  */
 import Layout from "@/layouts/Layout.astro";
+import { personData } from "@/lib/structured-data";
 import { AboutNarrativeTrack } from "@/components/AboutNarrativeTrack";
 import HeroAbout from "@/components/about/HeroAbout.astro";
 import NarrativeSection from "@/components/about/NarrativeSection.astro";
 import ResumeSection from "@/components/about/ResumeSection.astro";
 import BentoBottom from "@/components/about/BentoBottom.astro";
 ---
-<Layout title="About | Kostas Georgiou">
+<Layout title="About | Kostas Georgiou" structuredData={personData()}>
   <div class="relative mt-14">
     <div class="relative space-y-10 md:space-y-16">
       <HeroAbout tldr={false} />
