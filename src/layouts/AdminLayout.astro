@@ -1,4 +1,6 @@
 ---
+import "@/styles/global.css";
+
 interface Props {
   title: string;
   pageLabel?: string;
@@ -16,6 +18,11 @@ function linkClass(match: string) {
 
 <!doctype html>
 <style is:global>
+  :root {
+    --font-geist-sans: 'Geist Sans', system-ui, sans-serif;
+    --font-geist-mono: 'Geist Mono', monospace;
+  }
+
   /* Show an affordance on editor images so users know to double-click */
   .mdxeditor img {
     cursor: zoom-in;
@@ -37,7 +44,7 @@ function linkClass(match: string) {
     position: sticky !important;
     top: 56px; /* clear the admin header (~48px + a little padding) */
     z-index: 40; /* keep above editor internals so native tooltips aren't clipped */
-    background: white;
+    background: rgb(var(--color-surface));
     border-bottom: 1px solid rgb(228 228 231);
     overflow: visible; /* native title tooltips were being clipped by overflow */
   }
