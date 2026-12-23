@@ -54,6 +54,7 @@ const onDemand = [
   ["/changelog", html("Site updates | Kostas Georgiou")],
   ["/rss.xml", feed],
   ["/api/stats/github", json("stars")],
+  ["/api/stats/pypi", json("packageCount")],
   ["/api/wall/messages", json("messages")],
   ["/api/reactions?post=hello-world", json("counts")],
   ["/blog?category=research", html("Blog | Kostas Georgiou")],

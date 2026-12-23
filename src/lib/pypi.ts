@@ -48,11 +48,8 @@ async function fetchPyPi<T = any>(path: string): Promise<T | null> {
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) {
+      // A failure is never cached, so the next request asks again.
       console.warn(`[pypi] ${path} → ${response.status}`);
-      // Don't cache 429 (rate limit) — let the next build retry
-      if (response.status !== 429) {
-        setCached(cacheKey, null);
-      }
       return null;
     }
     const data = (await response.json()) as T;
@@ -60,7 +57,6 @@ async function fetchPyPi<T = any>(path: string): Promise<T | null> {
     return data;
   } catch (error) {
     console.warn(`[pypi] ${path} failed:`, error);
-    setCached(cacheKey, null);
     return null;
   }
 }
@@ -92,31 +88,27 @@ export async function getPackageStats(pkg: string): Promise<PyPiStats | null> {
   };
 }
 
+// How many packages are asked for at once. One at a time with a second between them took longer
+// than the host lets a request run once there were more than ten packages, and all at once was
+// refused as too many (429).
+const AT_ONCE = 3;
+
 /**
- * Fetch stats for every PyPI package referenced via URL.
- * Sequential with a 1.5s delay between requests to avoid pypistats.org
- * rate limits (which were causing all packages to return 429 when fetched
- * in parallel). Returns a Map keyed by package slug.
+ * Fetch stats for every PyPI package referenced via URL. Returns a Map keyed by package slug,
+ * with null for a package whose numbers could not be read.
  */
 export async function getManyPackageStats(
   urls: string[],
 ): Promise<Map<string, PyPiStats | null>> {
   const result = new Map<string, PyPiStats | null>();
-  for (const url of urls) {
-    const pkg = parsePyPiPackage(url);
-    if (!pkg) {
-      result.set(url, null);
-      continue;
-    }
-    const stats = await getPackageStats(pkg);
-    result.set(pkg, stats);
-    // 1s delay between requests to avoid pypistats.org rate limits.
-    // Reduced from 3s → 1s (with per-request 5s timeout) so the
-    // total wall time is ~12s instead of ~24s for 7 packages.
-    if (urls.indexOf(url) < urls.length - 1) {
-      await new Promise((r) => setTimeout(r, 1000));
-    }
-  }
+  const waiting = [...new Set(urls.map(parsePyPiPackage).filter((pkg) => pkg !== null))];
+  await Promise.all(
+    Array.from({ length: AT_ONCE }, async () => {
+      for (let pkg = waiting.shift(); pkg; pkg = waiting.shift()) {
+        result.set(pkg, await getPackageStats(pkg));
+      }
+    }),
+  );
   return result;
 }
 
@@ -128,6 +120,8 @@ export async function getTotalPyPiDownloads(urls: string[]): Promise<{
   totalLastWeek: number;
   totalLastDay: number;
   packageCount: number;
+  /** false when a package could not be read, so the totals leave it out */
+  complete: boolean;
 }> {
   const stats = await getManyPackageStats(urls);
   let totalLastMonth = 0;
@@ -142,5 +136,5 @@ export async function getTotalPyPiDownloads(urls: string[]): Promise<{
       packageCount++;
     }
   }
-  return { totalLastMonth, totalLastWeek, totalLastDay, packageCount };
+  return { totalLastMonth, totalLastWeek, totalLastDay, packageCount, complete: packageCount === stats.size };
 }
