@@ -1,0 +1,130 @@
+#!/usr/bin/env node
+/**
+ * Checks a deployed copy of the site from the outside.
+ *
+ * The site serves two kinds of route. Most pages are rendered once and kept in the host's
+ * cache. A few are rendered on every request: the blog index, the stats and changelog
+ * pages, the feed and every /api route. Those few once shared a single cache entry, so
+ * the cached answer of one route (a small JSON body) was served in place of all the
+ * others, the blog index and the feed included. No unit test can see that, because it
+ * happens in the host's cache and not in this code.
+ *
+ * This script can see it. It asks for a route whose answer the cache is allowed to keep,
+ * then asks for every other route, in both directions, and checks that each one answers
+ * with its own content.
+ *
+ * usage: node scripts/check-live.mjs [base address]      default https://www.gkos.dev
+ * exit:  0 when every check passes, 1 when one fails. Each failure says what it wanted
+ *        and what it got.
+ */
+
+const base = (process.argv[2] ?? "https://www.gkos.dev").replace(/\/$/, "");
+
+// The visit counter only counts requests that accept text/html, and this is not a visit.
+const headers = { "user-agent": "check-live/1.0 (the site's own check)", accept: "*/*" };
+
+const html = (title) => ({
+  type: "text/html",
+  wants: `a page titled "${title}"`,
+  ok: (body) => body.includes(`<title>${title}</title>`),
+});
+const json = (key) => ({
+  type: "application/json",
+  wants: `JSON with the key "${key}"`,
+  ok: (body) => {
+    try {
+      return Object.hasOwn(JSON.parse(body), key);
+    } catch {
+      return false;
+    }
+  },
+});
+const feed = {
+  type: "xml",
+  wants: "an RSS feed",
+  ok: (body) => body.includes("<rss"),
+};
+
+// Rendered on every request. The first one answers with a cache lifetime, so it is the
+// one that used to replace the others.
+const onDemand = [
+  ["/api/stats/views", json("pageViews")],
+  ["/blog", html("Blog | Kostas Georgiou")],
+  ["/stats", html("Stats | Kostas Georgiou")],
+  ["/changelog", html("Changelog | Kostas Georgiou")],
+  ["/rss.xml", feed],
+  ["/api/stats/github", json("stars")],
+  ["/api/wall/messages", json("messages")],
+  ["/api/reactions?post=hello-world", json("counts")],
+  ["/blog?category=research", html("Blog | Kostas Georgiou")],
+];
+
+// Rendered once and kept in the cache.
+const cached = [
+  ["/", html("Kostas Georgiou")],
+  ["/about", html("About | Kostas Georgiou")],
+  ["/projects", html("Projects | Kostas Georgiou")],
+  ["/publications", html("Publications | Kostas Georgiou")],
+  ["/contact", html("Contact | Kostas Georgiou")],
+  ["/blog/hello-world", html("Hello world! | Kostas Georgiou")],
+];
+
+const failures = [];
+let checked = 0;
+
+async function get(path) {
+  const response = await fetch(base + path, { headers, redirect: "manual" });
+  return { response, body: await response.text() };
+}
+
+async function check(path, want) {
+  checked += 1;
+  let response, body;
+  try {
+    ({ response, body } = await get(path));
+  } catch (error) {
+    failures.push(`${path}: wanted ${want.wants}, and the request failed (${error.message})`);
+    return;
+  }
+  const type = response.headers.get("content-type") ?? "no content type";
+  if (response.status !== 200 || !type.includes(want.type) || !want.ok(body)) {
+    const start = body.slice(0, 80).replace(/\s+/g, " ");
+    failures.push(
+      `${path}: wanted ${want.wants}, got status ${response.status}, ${type}, starting "${start}"`,
+    );
+  }
+}
+
+async function checkRedirect(path, target) {
+  checked += 1;
+  const { response } = await get(path);
+  const location = response.headers.get("location") ?? "";
+  if (response.status < 300 || response.status > 399 || !location.endsWith(target)) {
+    failures.push(
+      `${path}: wanted a redirect to ${target}, got status ${response.status} and location "${location}"`,
+    );
+  }
+}
+
+async function checkMissing(path) {
+  checked += 1;
+  const { response } = await get(path);
+  if (response.status !== 404) {
+    failures.push(`${path}: wanted status 404 for a page that does not exist, got ${response.status}`);
+  }
+}
+
+// Forwards, then backwards, so whichever answer the cache keeps first, every other route
+// is asked for after it.
+for (const [path, want] of onDemand) await check(path, want);
+for (const [path, want] of [...onDemand].reverse()) await check(path, want);
+for (const [path, want] of cached) await check(path, want);
+await checkRedirect("/blog/the-router-that-finished-my-phd", "/blog/per-patch-loss-coupling");
+await checkMissing("/a-page-that-does-not-exist");
+
+if (failures.length > 0) {
+  console.error(`${base}: ${failures.length} of ${checked} checks failed`);
+  for (const failure of failures) console.error(`  ${failure}`);
+  process.exit(1);
+}
+console.log(`${base}: all ${checked} checks passed`);
