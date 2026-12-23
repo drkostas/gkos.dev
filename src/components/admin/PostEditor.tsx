@@ -868,6 +868,7 @@ export function PostEditor({ slug, initialFrontmatter, initialBody, knownCategor
       >
         <MDXEditor
           ref={editorRef}
+          className="dark-theme"
           markdown={initialBody}
           onChange={(md) => {
             // Unified history capture for text edits (typing, paste,
