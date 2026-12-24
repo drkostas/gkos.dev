@@ -80,6 +80,9 @@ export default defineConfig({
       // Allow ngrok / tunnel hosts so the dev server is reachable from a phone.
       // Safe to leave in: only affects `astro dev`, never the production build.
       allowedHosts: [".ngrok-free.app", ".ngrok.app", ".ngrok.io", ".trycloudflare.com"],
+      // Checkouts of other branches live in .worktrees. Without this, a change to any
+      // tsconfig.json in there makes the dev server reload everything.
+      watch: { ignored: ["**/.worktrees/**"] },
     },
   },
   markdown: {
