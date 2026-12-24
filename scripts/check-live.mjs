@@ -13,12 +13,20 @@
  * then asks for every other route, in both directions, and checks that each one answers
  * with its own content.
  *
- * usage: node scripts/check-live.mjs [base address]      default https://gkos.dev
+ * usage: node scripts/check-live.mjs [base address] [--commit <sha>]
+ *        The address is https://gkos.dev when none is given. With --commit the script first
+ *        waits, for up to 20 minutes, until that address serves the version built from it.
  * exit:  0 when every check passes, 1 when one fails. Each failure says what it wanted
  *        and what it got.
  */
 
-const base = (process.argv[2] ?? "https://gkos.dev").replace(/\/$/, "");
+import { parseArgs } from "node:util";
+
+const { values: options, positionals } = parseArgs({
+  options: { commit: { type: "string" } },
+  allowPositionals: true,
+});
+const base = (positionals[0] ?? "https://gkos.dev").replace(/\/$/, "");
 
 // The visit counter only counts requests that accept text/html, and this is not a visit.
 const headers = { "user-agent": "check-live/1.0 (the site's own check)", accept: "*/*" };
@@ -179,6 +187,34 @@ async function checkSitemap() {
     }
   }
 }
+
+// The commit that the copy being checked was built from, or why it cannot be read.
+async function liveCommit() {
+  try {
+    const { response, body } = await get("/version.json");
+    if (response.status !== 200) return `status ${response.status} for /version.json`;
+    return JSON.parse(body).commit ?? "no commit";
+  } catch (error) {
+    return `no answer (${error.message})`;
+  }
+}
+
+// The checks after this run even when the version never arrives, because visitors still get
+// the old one.
+async function waitForCommit(commit, minutes = 20) {
+  checked += 1;
+  const start = Date.now();
+  let live = await liveCommit();
+  while (live !== commit && Date.now() - start < minutes * 60_000) {
+    await new Promise((resolve) => setTimeout(resolve, 10_000));
+    live = await liveCommit();
+  }
+  const seconds = Math.round((Date.now() - start) / 1000);
+  if (live === commit) console.log(`${base}: serves ${commit} (waited ${seconds} s)`);
+  else failures.push(`version: wanted ${commit} to be live within ${minutes} minutes, got ${live}`);
+}
+
+if (options.commit) await waitForCommit(options.commit);
 
 // Forwards, then backwards, so whichever answer the cache keeps first, every other route
 // is asked for after it.
