@@ -105,7 +105,7 @@ export function CvDownloadsCardReact({ demoData }: { demoData?: CvData } = {}) {
           )}
         </div>
         <p className="text-xs uppercase tracking-wider text-text-tertiary">
-          Last 30 days · via Supabase
+          Last 30 days · via Postgres
         </p>
         <motion.p
           key={data?.last_30_days ?? 0}
