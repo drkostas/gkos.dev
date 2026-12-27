@@ -159,7 +159,7 @@ export const workbenchItems: WorkbenchItem[] = [
   {
     title: "Poetry",
     description:
-      "Python dependency and packaging management. Every PyPI package I publish goes through Poetry.",
+      "Python dependency and packaging management.",
     imgSrc: "/workbench/poetry.svg",
     link: "https://python-poetry.org/",
     category: "Backend",
