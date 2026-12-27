@@ -105,7 +105,7 @@ export const workbenchItems: WorkbenchItem[] = [
   {
     title: "Python",
     description:
-      "My primary language for research and backend work. Also how I've shipped 7 PyPI packages over the years.",
+      "My primary language for research and backend work. Also what my PyPI packages are written in.",
     imgSrc: "/workbench/python.svg",
     link: "https://www.python.org/",
     category: "Backend",
@@ -119,7 +119,6 @@ export const workbenchItems: WorkbenchItem[] = [
     category: "Backend",
     usedIn: [
       { slug: "fleetsmart", name: "FleetSmart.ai" },
-      { slug: "hevy2garmin", name: "Hevy → Garmin" },
     ],
   },
   {
@@ -133,7 +132,7 @@ export const workbenchItems: WorkbenchItem[] = [
   {
     title: "Supabase",
     description:
-      "Postgres + auth + storage + realtime in one package. The data layer behind gkos.dev (comments, reactions, wall, CV downloads) and ShiftMD.",
+      "Postgres + auth + storage + realtime in one package. The data layer behind ShiftMD.",
     imgSrc: "/workbench/supabase.svg",
     link: "https://supabase.com/",
     category: "Backend",
@@ -180,6 +179,7 @@ export const workbenchItems: WorkbenchItem[] = [
       { slug: "gkos-dev", name: "gkos.dev" },
       { slug: "soma", name: "Soma" },
       { slug: "fleetsmart", name: "FleetSmart.ai" },
+      { slug: "hevy2garmin", name: "Hevy → Garmin" },
     ],
   },
   {
@@ -194,6 +194,7 @@ export const workbenchItems: WorkbenchItem[] = [
       { slug: "shiftmd", name: "ShiftMD" },
       { slug: "xpensai", name: "XpensAI" },
       { slug: "soma", name: "Soma" },
+      { slug: "hevy2garmin", name: "Hevy → Garmin" },
     ],
   },
   {
@@ -308,7 +309,7 @@ export const workbenchItems: WorkbenchItem[] = [
   {
     title: "CircleCI",
     description:
-      "CI/CD for my 7 PyPI packages. Runs the test matrix and publishes releases on version tags.",
+      "CI for my older PyPI packages. Builds each one and runs its tests. The newer ones use GitHub Actions.",
     imgSrc: "/workbench/circleci.svg",
     link: "https://circleci.com/",
     category: "Cloud & Infra",

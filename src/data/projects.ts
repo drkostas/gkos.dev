@@ -150,8 +150,8 @@ export const projects: Project[] = [
     name: "gkos.dev (this site)",
     image: "/projects/cards/gkos-dev.png",
     description:
-      "The personal portfolio + blog you're on right now. Astro + Tailwind + React islands + Supabase + PostHog. Built to ship fast, stay light, and own its own analytics.",
-    tags: ["Astro", "Tailwind", "React", "Supabase", "PostHog", "Vercel"],
+      "The personal portfolio + blog you're on right now. Astro + Tailwind + React islands + Postgres + PostHog. Built to ship fast, stay light, and own its own analytics.",
+    tags: ["Astro", "Tailwind", "React", "Postgres", "PostHog", "Vercel"],
     category: "Products",
     source_code: "https://github.com/drkostas/gkos.dev",
     live: "https://gkos.dev",
@@ -161,8 +161,8 @@ export const projects: Project[] = [
     name: "Hevy → Garmin Sync",
     image: "/projects/cards/hevy2garmin.png",
     description:
-      "Web tool that pulls strength workouts from Hevy and writes them into Garmin Connect with exercise names, sets, reps, weights, HR overlay, and calorie estimation. Solves a real gap in both apps' APIs. 36 stars, 109 forks — the most-forked project I have.",
-    tags: ["Python", "FastAPI", "Garmin", "Hevy", "OAuth"],
+      "A website you host yourself that copies your gym workouts from Hevy to Garmin Connect, with the exercise names, sets, reps, weights, heart rate and a calorie estimate. Hevy does not send workouts to Garmin on its own, so I built this. The start page draws each workout as a group of mountains, and snow on them means the workout is on Garmin.",
+    tags: ["TypeScript", "Next.js", "PostgreSQL", "Garmin", "Hevy"],
     category: "Products",
     source_code: "https://github.com/drkostas/hevy2garmin",
     demo: "https://hevy2garmin-demo.gkos.dev",
@@ -202,7 +202,7 @@ export const projects: Project[] = [
     image: "/projects/cards/soma.png",
     description:
       "Personal health and fitness dashboard aggregating data from Garmin, Strava, and Hevy into a unified analytics view.",
-    tags: ["Python", "Next.js", "Garmin", "Strava"],
+    tags: ["TypeScript", "Next.js", "Garmin", "Strava", "Hevy"],
     category: "Products",
     featured: true,
     source_code: "https://github.com/drkostas/soma",
@@ -464,10 +464,11 @@ export const projects: Project[] = [
     name: "Garmin Auth",
     image: "/projects/cards/garmin-auth.png",
     description:
-      "Self-healing Garmin Connect OAuth authentication. Handles the complex SSO flow (OAuth1 to OAuth2), automatic token refresh, and rate limit recovery.",
-    tags: ["PyPi", "Garmin", "OAuth", "Python", "authentication"],
+      "Garmin Connect sign-in and API access in TypeScript. It keeps your Garmin tokens in a file or a Postgres table, refreshes them when they expire, handles two-factor codes, and gives you a client for Garmin Connect's API. It began as a Python package, which is still on PyPI but gets no new releases.",
+    tags: ["npm", "TypeScript", "Garmin", "OAuth", "authentication"],
     category: "Tools",
     source_code: "https://github.com/drkostas/garmin-auth",
+    npm: "https://www.npmjs.com/package/garmin-auth",
     pypi: "https://pypi.org/project/garmin-auth/",
   },
   {
