@@ -720,20 +720,24 @@ export interface NewWallMessage {
 
 /**
  * Count of visible (non-hidden) wall messages.
- * Used by /stats and the home bento. Returns 0 on any failure.
+ * Used by /stats. Returns null when the database gives no answer in `waitMs`,
+ * or fails, so the page can show that the number is missing instead of a false 0.
  */
-export async function getWallMessageCount(): Promise<number> {
+export async function getWallMessageCount(waitMs = 4000): Promise<number | null> {
   const supabase = getSupabasePublic();
-  if (!supabase) return 0;
+  if (!supabase) return null;
   const { count, error } = await supabase
     .from("wall_messages")
     // Count a specific granted column, not "*": the anon role has column-level
     // SELECT that omits ip_hash, so a "*" count would be denied.
     .select("id", { count: "exact", head: true })
-    .eq("hidden", false);
+    .eq("hidden", false)
+    // The stats page waits for this number before it answers, and the host ends a
+    // page after 10 seconds, so a slow database must not take the whole page with it.
+    .abortSignal(AbortSignal.timeout(waitMs));
   if (error) {
     console.warn("[supabase] getWallMessageCount:", error);
-    return 0;
+    return null;
   }
-  return count ?? 0;
+  return count;
 }
