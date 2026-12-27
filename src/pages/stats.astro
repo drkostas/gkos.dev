@@ -270,7 +270,7 @@ const revampDateLabel = longDate.format(REVAMP_DATE);
                 <h2 class="mb-1 font-medium text-text-primary">Community messages</h2>
                 <div class="flex items-baseline gap-2">
                   <span class="text-3xl font-bold tabular-nums tracking-tight text-purple-primary">
-                    <span class="count-up" data-target={communityMessages}>0</span>
+                    {communityMessages === null ? <span>–</span> : <span class="count-up" data-target={communityMessages}>0</span>}
                   </span>
                   <span class="text-sm text-text-tertiary">messages</span>
                 </div>
